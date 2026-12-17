@@ -1,0 +1,72 @@
+{
+  "metadata": {
+    "description": "Anonymized synthetic evaluation dataset of candidate resumes paired with job descriptions and human-labeled relevance (1=relevant, 0=non-relevant).",
+    "limitations": "Synthetic dataset for reproducible baseline benchmarking; production calibration requires domain-specific human annotations."
+  },
+  "candidates": [
+    {
+      "candidate_id": "cand_1",
+      "technical_skills": ["Python", "FastAPI", "Machine Learning", "Scikit-learn", "Pandas", "Docker", "NLP"],
+      "experience_years": 4,
+      "resume_text": "AI Engineer with 4 years of experience building NLP pipelines, FastAPI microservices, Scikit-learn models, and Dockerized ML deployments."
+    },
+    {
+      "candidate_id": "cand_2",
+      "technical_skills": ["React", "TypeScript", "JavaScript", "Tailwind CSS", "Node.js", "MongoDB"],
+      "experience_years": 3,
+      "resume_text": "Frontend and Full Stack Developer with 3 years of experience in React, TypeScript, Tailwind CSS, Node.js REST APIs, and MongoDB."
+    },
+    {
+      "candidate_id": "cand_3",
+      "technical_skills": ["SQL", "Power BI", "Tableau", "Excel", "Data Analysis", "Python"],
+      "experience_years": 2,
+      "resume_text": "Data Analyst skilled in SQL querying, Power BI dashboards, Tableau reporting, Excel modeling, and Python data cleaning."
+    },
+    {
+      "candidate_id": "cand_4",
+      "technical_skills": ["Digital Marketing", "SEO", "Google Ads", "CRM", "HubSpot"],
+      "experience_years": 5,
+      "resume_text": "Digital Marketing Specialist with 5 years of experience driving organic SEO growth, Google Ads campaigns, and HubSpot CRM automation."
+    }
+  ],
+  "jobs": [
+    {
+      "job_id": "job_ai",
+      "title": "Senior AI/ML Engineer",
+      "description": "Design NLP and Machine Learning microservices using Python, FastAPI, Scikit-learn, and Docker.",
+      "required_skills": ["Python", "Machine Learning", "FastAPI", "Scikit-learn", "Docker"],
+      "min_experience_years": 3,
+      "max_experience_years": 7
+    },
+    {
+      "job_id": "job_fe",
+      "title": "React TypeScript Developer",
+      "description": "Build responsive enterprise web interfaces with React, TypeScript, Tailwind CSS, and Node.js.",
+      "required_skills": ["React", "TypeScript", "Tailwind CSS", "Node.js"],
+      "min_experience_years": 2,
+      "max_experience_years": 5
+    },
+    {
+      "job_id": "job_da",
+      "title": "Business Data Analyst",
+      "description": "Analyze business metrics using SQL, Power BI, Tableau, and Python.",
+      "required_skills": ["SQL", "Power BI", "Tableau", "Data Analysis"],
+      "min_experience_years": 1,
+      "max_experience_years": 4
+    },
+    {
+      "job_id": "job_dm",
+      "title": "Performance Marketing Manager",
+      "description": "Lead SEO, Google Ads, and CRM lifecycle marketing initiatives.",
+      "required_skills": ["SEO", "Google Ads", "CRM", "Digital Marketing"],
+      "min_experience_years": 3,
+      "max_experience_years": 6
+    }
+  ],
+  "relevance_labels": {
+    "cand_1": {"job_ai": 1, "job_fe": 0, "job_da": 0, "job_dm": 0},
+    "cand_2": {"job_ai": 0, "job_fe": 1, "job_da": 0, "job_dm": 0},
+    "cand_3": {"job_ai": 0, "job_fe": 0, "job_da": 1, "job_dm": 0},
+    "cand_4": {"job_ai": 0, "job_fe": 0, "job_da": 0, "job_dm": 1}
+  }
+}
