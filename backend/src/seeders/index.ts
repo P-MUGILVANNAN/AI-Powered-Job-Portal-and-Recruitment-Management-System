@@ -7,21 +7,37 @@ import {
   CandidateProfile,
   Company,
   EmployerProfile,
+  RecruitmentTeam,
   JobCategory,
   Skill,
   Job,
   Resume,
   ResumeAnalysis,
+  JobRecommendation,
+  SavedJob,
+  JobAlert,
   Application,
   ApplicationStatusHistory,
+  CandidateScreening,
+  RecruitmentPipeline,
+  RecruiterNote,
   Assessment,
   Question,
+  AssessmentAttempt,
+  AssessmentResult,
   Interview,
+  InterviewFeedback,
+  SkillGapAnalysis,
+  LearningResource,
+  CareerAssistantConversation,
   OfferLetter,
+  Notification,
   Testimonial,
   FAQ,
   CareerArticle,
-  Notification,
+  ContactEnquiry,
+  Complaint,
+  AuditLog,
   SystemSetting,
 } from '../models';
 import { aiClient } from '../services/aiClient';
@@ -436,9 +452,10 @@ async function runSeeders() {
     qDocs.push(q);
   }
 
+  const assessmentDocs = [];
   for (let i = 0; i < 10; i++) {
     const title = `Employability & Technical Assessment #${i + 1}`;
-    await Assessment.findOneAndUpdate(
+    const asmt = await Assessment.findOneAndUpdate(
       { title },
       {
         title,
@@ -452,9 +469,11 @@ async function runSeeders() {
       },
       { upsert: true, new: true }
     );
+    assessmentDocs.push(asmt);
   }
 
   // 10. 15 Interview Schedules
+  const interviewDocs = [];
   for (let i = 0; i < 15; i++) {
     const app = appDocs[i];
     const ivDate = new Date(Date.now() + (i + 1) * 86400000);
@@ -464,7 +483,7 @@ async function runSeeders() {
     const startDateTime = new Date(`${ivDate.toISOString().slice(0, 10)}T${startTime}:00.000Z`);
     const endDateTime = new Date(`${ivDate.toISOString().slice(0, 10)}T${endTime}:00.000Z`);
 
-    await Interview.findOneAndUpdate(
+    const iv = await Interview.findOneAndUpdate(
       { applicationId: app._id },
       {
         applicationId: app._id,
@@ -485,6 +504,7 @@ async function runSeeders() {
       },
       { upsert: true, new: true }
     );
+    interviewDocs.push(iv);
   }
 
   // 11. 5 Job Offers
@@ -583,6 +603,294 @@ async function runSeeders() {
       value: { skills: 0.4, semantic: 0.25, experience: 0.15, qualification: 0.1, preference: 0.1 },
       category: 'ai',
       description: 'Default weighted formula for AI job recommendation and candidate screening.',
+    },
+    { upsert: true, new: true }
+  );
+
+  // 12. Recruitment Teams
+  for (let i = 0; i < companyDocs.length; i++) {
+    const comp = companyDocs[i];
+    const owner = employerUsers[i % employerUsers.length];
+    await RecruitmentTeam.findOneAndUpdate(
+      { companyId: comp._id, email: `coordinator${i + 1}@company.demo` },
+      {
+        companyId: comp._id,
+        invitedBy: owner._id,
+        name: `Hiring Coordinator ${i + 1}`,
+        email: `coordinator${i + 1}@company.demo`,
+        roleTitle: i % 2 === 0 ? 'Talent Acquisition Specialist' : 'Technical Panelist',
+        permissions: ['manage_jobs', 'screen_candidates', 'schedule_interviews'],
+        inviteStatus: 'accepted',
+        status: 'active',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  // 13. Saved Jobs & Job Alerts
+  for (let i = 0; i < 6; i++) {
+    await SavedJob.findOneAndUpdate(
+      { candidateId: candidateUsers[i % candidateUsers.length]._id, jobId: jobDocs[i]._id },
+      { candidateId: candidateUsers[i % candidateUsers.length]._id, jobId: jobDocs[i]._id, status: 'active' },
+      { upsert: true, new: true }
+    );
+  }
+  for (let i = 0; i < 5; i++) {
+    const cand = candidateUsers[i % candidateUsers.length];
+    await JobAlert.findOneAndUpdate(
+      { candidateId: cand._id, title: `Alert: ${jobDocs[i].title}` },
+      {
+        candidateId: cand._id,
+        title: `Alert: ${jobDocs[i].title}`,
+        keywords: jobDocs[i].requiredSkills.slice(0, 3),
+        location: jobDocs[i].location,
+        workMode: jobDocs[i].workMode,
+        frequency: ['instant', 'daily', 'weekly'][i % 3],
+        status: 'active',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  // 14. Job Recommendations
+  for (let i = 0; i < 10; i++) {
+    const cand = candidateUsers[i % candidateUsers.length];
+    const job = jobDocs[i % jobDocs.length];
+    await JobRecommendation.findOneAndUpdate(
+      { candidateId: cand._id, jobId: job._id },
+      {
+        candidateId: cand._id,
+        jobId: job._id,
+        matchPercentage: 72 + (i % 24),
+        matchingSkills: job.requiredSkills.slice(0, 3),
+        missingSkills: job.requiredSkills.slice(3, 4),
+        explanation: 'Strong overlap in core technical skills and experience level.',
+        status: 'active',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  // 15. Recruitment Pipelines, Candidate Screenings & Recruiter Notes
+  for (let i = 0; i < 10; i++) {
+    const job = jobDocs[i];
+    await RecruitmentPipeline.findOneAndUpdate(
+      { jobId: job._id },
+      {
+        companyId: job.companyId,
+        jobId: job._id,
+        stages: [
+          { key: 'submitted', label: 'Submitted', order: 1 },
+          { key: 'shortlisted', label: 'Shortlisted', order: 2 },
+          { key: 'assessment_pending', label: 'Assessment', order: 3 },
+          { key: 'interview_scheduled', label: 'Interview', order: 4 },
+          { key: 'offered', label: 'Offer', order: 5 },
+          { key: 'hired', label: 'Hired', order: 6 },
+        ],
+        status: 'active',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  for (let i = 0; i < 10; i++) {
+    const app = appDocs[i];
+    await CandidateScreening.findOneAndUpdate(
+      { jobId: app.jobId, applicationId: app._id },
+      {
+        jobId: app.jobId,
+        companyId: app.companyId,
+        applicationId: app._id,
+        candidateId: app.candidateId,
+        matchPercentage: 75 + (i % 20),
+        matchingSkills: ['TypeScript', 'React', 'Node.js'],
+        missingSkills: ['Kubernetes'],
+        explanation: 'Candidate meets core stack requirements with relevant project experience.',
+        recruiterDecision: i % 2 === 0 ? { decision: 'shortlist', decidedBy: employerUsers[0]._id, decidedAt: new Date() } : undefined,
+        status: 'active',
+      },
+      { upsert: true, new: true }
+    );
+
+    await RecruiterNote.findOneAndUpdate(
+      { applicationId: app._id, authorId: employerUsers[i % employerUsers.length]._id },
+      {
+        applicationId: app._id,
+        companyId: app.companyId,
+        authorId: employerUsers[i % employerUsers.length]._id,
+        content: `Initial screening note #${i + 1}: Strong technical alignment and clear communication.`,
+        status: 'active',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  // 16. Assessment Attempts & Results
+  for (let i = 0; i < Math.min(6, assessmentDocs.length); i++) {
+    const asmt = assessmentDocs[i];
+    const cand = candidateUsers[i % candidateUsers.length];
+    const app = appDocs[i];
+    const attempt = await AssessmentAttempt.findOneAndUpdate(
+      { assessmentId: asmt._id, candidateId: cand._id },
+      {
+        assessmentId: asmt._id,
+        candidateId: cand._id,
+        applicationId: app._id,
+        questionOrder: asmt.questionIds,
+        answers: asmt.questionIds.slice(0, 2).map((qId: any) => ({
+          questionId: qId,
+          selectedOptions: ['a'],
+          isEvaluated: true,
+          awardedMarks: 5,
+        })),
+        startedAt: new Date(Date.now() - 3600000),
+        expiresAt: new Date(Date.now() - 1800000),
+        submittedAt: new Date(Date.now() - 2400000),
+        status: 'evaluated',
+      },
+      { upsert: true, new: true }
+    );
+
+    await AssessmentResult.findOneAndUpdate(
+      { attemptId: attempt._id },
+      {
+        attemptId: attempt._id,
+        assessmentId: asmt._id,
+        candidateId: cand._id,
+        applicationId: app._id,
+        totalMarks: 50,
+        obtainedMarks: 38 + (i % 10),
+        percentage: 76 + (i % 20),
+        passed: true,
+        isPublished: true,
+        status: 'completed',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  // 17. Interview Feedback
+  for (let i = 0; i < Math.min(5, interviewDocs.length); i++) {
+    const iv = interviewDocs[i];
+    await InterviewFeedback.findOneAndUpdate(
+      { interviewId: iv._id },
+      {
+        interviewId: iv._id,
+        applicationId: iv.applicationId,
+        companyId: iv.companyId,
+        candidateId: iv.candidateId,
+        submittedBy: iv.interviewerId,
+        rating: 4 + (i % 2),
+        technicalSkills: 8 + (i % 2),
+        communication: 8,
+        problemSolving: 9,
+        culturalFit: 8,
+        comments: 'Demonstrated solid architectural thinking and problem-solving skills.',
+        recommendation: i % 2 === 0 ? 'strong_hire' : 'hire',
+        status: 'active',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  // 18. Learning Resources, Skill Gap Analyses & Career Assistant Conversations
+  const learningSeeds = [
+    { title: 'TypeScript Handbook', provider: 'TypeScript Docs', url: 'https://www.typescriptlang.org/docs/', skill: 'TypeScript', level: 'intermediate', type: 'documentation' },
+    { title: 'React Official Learn', provider: 'React.dev', url: 'https://react.dev/learn', skill: 'React', level: 'beginner', type: 'documentation' },
+    { title: 'FastAPI Tutorial', provider: 'FastAPI', url: 'https://fastapi.tiangolo.com/tutorial/', skill: 'FastAPI', level: 'intermediate', type: 'documentation' },
+    { title: 'Docker Deep Dive', provider: 'Docker Docs', url: 'https://docs.docker.com/get-started/', skill: 'Docker', level: 'intermediate', type: 'course' },
+    { title: 'MongoDB University', provider: 'MongoDB', url: 'https://learn.mongodb.com/', skill: 'MongoDB', level: 'beginner', type: 'course' },
+  ];
+  for (const lr of learningSeeds) {
+    await LearningResource.findOneAndUpdate(
+      { title: lr.title },
+      { ...lr, status: 'active' },
+      { upsert: true, new: true }
+    );
+  }
+
+  for (let i = 0; i < 5; i++) {
+    const cand = candidateUsers[i % candidateUsers.length];
+    await SkillGapAnalysis.findOneAndUpdate(
+      { candidateId: cand._id, targetRole: jobDocs[i].title },
+      {
+        candidateId: cand._id,
+        targetRole: jobDocs[i].title,
+        existingSkills: ['TypeScript', 'React', 'Git'],
+        missingSkills: ['Docker', 'Kubernetes'],
+        roadmap: [
+          {
+            priority: 'high',
+            skill: 'Docker',
+            reason: 'Required for containerized deployments',
+            learningResources: [{ title: learningSeeds[3].title, url: learningSeeds[3].url, type: 'course' }],
+          },
+          {
+            priority: 'medium',
+            skill: 'FastAPI',
+            reason: 'Useful for AI microservice integration',
+            learningResources: [{ title: learningSeeds[2].title, url: learningSeeds[2].url, type: 'documentation' }],
+          },
+        ],
+        status: 'active',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  await CareerAssistantConversation.findOneAndUpdate(
+    { candidateId: candidateUsers[0]._id },
+    {
+      candidateId: candidateUsers[0]._id,
+      messages: [
+        { role: 'user', content: 'How can I improve my resume score?' },
+        { role: 'assistant', content: 'Lead bullet points with measurable impact and align your core skills with target job descriptions.' },
+      ],
+      status: 'active',
+    },
+    { upsert: true, new: true }
+  );
+
+  // 19. Contact Enquiries, Complaints & Audit Logs
+  for (let i = 0; i < 5; i++) {
+    await ContactEnquiry.findOneAndUpdate(
+      { email: `enquiry${i + 1}@example.com`, subject: `Platform Enquiry #${i + 1}` },
+      {
+        name: `Visitor ${i + 1}`,
+        email: `enquiry${i + 1}@example.com`,
+        subject: `Platform Enquiry #${i + 1}`,
+        message: 'Interested in enterprise recruitment onboarding and AI screening capabilities.',
+        status: i === 0 ? 'resolved' : 'new',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  for (let i = 0; i < 3; i++) {
+    await Complaint.findOneAndUpdate(
+      { subject: `Sample Support Ticket #${i + 1}` },
+      {
+        reportedBy: candidateUsers[i % candidateUsers.length]._id,
+        targetType: 'job',
+        targetId: jobDocs[i]._id,
+        subject: `Sample Support Ticket #${i + 1}`,
+        description: 'Requesting clarification on job application deadline.',
+        priority: i === 0 ? 'high' : 'medium',
+        status: i === 0 ? 'resolved' : 'open',
+      },
+      { upsert: true, new: true }
+    );
+  }
+
+  await AuditLog.findOneAndUpdate(
+    { action: 'SEED_DATABASE', resourceType: 'System' },
+    {
+      actorId: admin._id,
+      actorRole: 'super_admin',
+      action: 'SEED_DATABASE',
+      resourceType: 'System',
+      details: { message: 'Complete platform seed executed' },
+      status: 'success',
     },
     { upsert: true, new: true }
   );

@@ -297,7 +297,7 @@ export const RecommendedJobsPage: React.FC = () => {
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <Link to={`/jobs/${job.slug}`} className="text-base font-bold text-primary hover:text-secondary truncate block">
+                      <Link to={`/candidate/jobs/${job.slug}`} className="text-base font-bold text-primary hover:text-secondary truncate block">
                         {job.title}
                       </Link>
                       <p className="text-xs font-medium text-text-secondary mt-0.5">{job.companyId?.name}</p>
@@ -360,7 +360,7 @@ export const RecommendedJobsPage: React.FC = () => {
                   <span className="text-[11px] text-text-secondary capitalize">
                     {job.employmentType?.replace(/_/g, ' ') || 'Full time'}
                   </span>
-                  <Link to={`/jobs/${job.slug}`}>
+                  <Link to={`/candidate/jobs/${job.slug}`}>
                     <Button size="sm">View & Apply</Button>
                   </Link>
                 </div>

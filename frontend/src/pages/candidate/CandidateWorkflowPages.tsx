@@ -82,7 +82,7 @@ export const SavedJobsPage: React.FC = () => {
       key: 'title',
       header: 'Job Title',
       render: (item) => (
-        <Link to={`/jobs/${item.jobId?.slug}`} className="font-semibold text-primary hover:text-secondary">
+        <Link to={`/candidate/jobs/${item.jobId?.slug}`} className="font-semibold text-primary hover:text-secondary">
           {item.jobId?.title || 'Job'}
         </Link>
       ),
@@ -111,7 +111,7 @@ export const SavedJobsPage: React.FC = () => {
           <Button variant="outline" size="sm" onClick={() => setRemoveJobId(item.jobId?._id)}>
             Remove
           </Button>
-          <Link to={`/jobs/${item.jobId?.slug}`}>
+          <Link to={`/candidate/jobs/${item.jobId?.slug}`}>
             <Button size="sm">Apply</Button>
           </Link>
         </div>
@@ -404,6 +404,7 @@ export const ApplicationsPage: React.FC = () => {
 
 export const CandidateAssessmentsPage: React.FC = () => {
   const [activeAttempt, setActiveAttempt] = useState<any>(null);
+  const [submittedResult, setSubmittedResult] = useState<any>(null);
   const [answers, setAnswers] = useState<Record<string, { selectedOptions: string[]; descriptiveAnswer?: string }>>({});
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [currentQIdx, setCurrentQIdx] = useState(0);
@@ -445,11 +446,27 @@ export const CandidateAssessmentsPage: React.FC = () => {
         })),
         autoSubmitted,
       }),
-    onSuccess: () => {
+    onSuccess: (res) => {
+      const resultData = res?.data?.data;
       toast.success('Assessment submitted and evaluated!');
       setConfirmSubmitOpen(false);
+      setSubmittedResult(
+        resultData
+          ? {
+              ...resultData,
+              assessmentTitle: activeAttempt?.assessment?.title || activeAttempt?.title || 'Assessment',
+            }
+          : null
+      );
       setActiveAttempt(null);
+      setAnswers({});
+      setCurrentQIdx(0);
       queryClient.invalidateQueries({ queryKey: ['my-assessment-results'] });
+      queryClient.invalidateQueries({ queryKey: ['candidate-assessments'] });
+    },
+    onError: (err: any) => {
+      setConfirmSubmitOpen(false);
+      toast.error(err?.response?.data?.message || 'Failed to submit assessment');
     },
   });
 
@@ -634,6 +651,61 @@ export const CandidateAssessmentsPage: React.FC = () => {
         <h2 className="text-xl font-bold text-primary">Online Assessments</h2>
         <p className="text-xs text-text-secondary mt-0.5">Complete assigned or available skill evaluations within the configured time limit</p>
       </div>
+
+      {submittedResult && (
+        <Card className="p-5 border-l-4 border-secondary bg-surface-muted/40">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="text-base font-bold text-primary">
+                  Exam Result: {submittedResult.assessmentTitle}
+                </h3>
+                <StatusBadge
+                  status={
+                    submittedResult.status === 'pending_review'
+                      ? 'pending'
+                      : submittedResult.passed
+                        ? 'completed'
+                        : 'rejected'
+                  }
+                />
+              </div>
+              <p className="text-xs text-text-secondary mt-1">
+                {submittedResult.status === 'pending_review'
+                  ? 'Objective questions have been auto-graded. Descriptive answers are pending recruiter review.'
+                  : submittedResult.passed
+                    ? 'Congratulations! You passed this assessment.'
+                    : 'Assessment completed. Review your score below.'}
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => setSubmittedResult(null)}>
+              Dismiss
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 mt-4">
+            <div className="p-3 rounded-lg bg-white border border-surface-border">
+              <p className="text-[11px] text-text-secondary">Obtained Marks</p>
+              <p className="text-lg font-bold text-primary">
+                {submittedResult.obtainedMarks} / {submittedResult.totalMarks}
+              </p>
+            </div>
+            <div className="p-3 rounded-lg bg-white border border-surface-border">
+              <p className="text-[11px] text-text-secondary">Percentage</p>
+              <p className="text-lg font-bold text-secondary">{submittedResult.percentage}%</p>
+            </div>
+            <div className="p-3 rounded-lg bg-white border border-surface-border">
+              <p className="text-[11px] text-text-secondary">Outcome</p>
+              <p className="text-lg font-bold text-primary">
+                {submittedResult.status === 'pending_review'
+                  ? 'Pending Review'
+                  : submittedResult.passed
+                    ? 'Passed'
+                    : 'Not Passed'}
+              </p>
+            </div>
+          </div>
+        </Card>
+      )}
 
       {loadingAssess ? (
         <Skeleton className="h-40" />
