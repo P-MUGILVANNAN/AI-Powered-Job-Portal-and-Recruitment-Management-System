@@ -27,6 +27,7 @@ import {
 import { useAuthStore } from './store/authStore';
 import { UserRole } from './types';
 import { ToastContainer } from './components/ui';
+import { ScrollToTop } from './components/ScrollToTop';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout, NavItem, NavGroup } from './layouts/DashboardLayout';
 
@@ -161,7 +162,7 @@ const CANDIDATE_NAV_GROUPS: NavGroup[] = [
     group: 'Job Discovery',
     items: [
       { label: 'Recommended Jobs', to: '/candidate/recommended-jobs', icon: <Target className="w-4 h-4" /> },
-      { label: 'Browse Jobs', to: '/jobs', icon: <Search className="w-4 h-4" /> },
+      { label: 'Browse Jobs', to: '/candidate/browse-jobs', icon: <Search className="w-4 h-4" /> },
       { label: 'Saved Jobs', to: '/candidate/saved-jobs', icon: <Bookmark className="w-4 h-4" /> },
     ],
   },
@@ -328,6 +329,7 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
+        <ScrollToTop />
         <Routes>
           {/* Public Portal */}
           <Route element={<PublicLayout />}>
@@ -365,6 +367,8 @@ export function App() {
             <Route path="resumes" element={<CandidateResumesPage />} />
             <Route path="resume-analysis" element={<ResumeAnalysisPage />} />
             <Route path="recommended-jobs" element={<RecommendedJobsPage />} />
+            <Route path="browse-jobs" element={<BrowseJobsPage />} />
+            <Route path="jobs/:slug" element={<JobDetailsPage />} />
             <Route path="saved-jobs" element={<SavedJobsPage />} />
             <Route path="applications" element={<ApplicationsPage />} />
             <Route path="assessments" element={<CandidateAssessmentsPage />} />
@@ -432,8 +436,8 @@ export function App() {
             <Route path="job-seekers/:id" element={<AdminJobSeekerDetailPage />} />
             <Route path="employers" element={<AdminEmployersPage />} />
             <Route path="employers/:id" element={<AdminEmployerDetailPage />} />
-            <Route path="company-verification" element={<AdminCompaniesPage pendingOnly />} />
-            <Route path="companies" element={<AdminCompaniesPage />} />
+            <Route path="company-verification" element={<AdminCompaniesPage key="company-verification" pendingOnly />} />
+            <Route path="companies" element={<AdminCompaniesPage key="companies" />} />
             <Route path="companies/:id" element={<AdminCompanyDetailPage />} />
             <Route path="jobs" element={<AdminJobsPage />} />
             <Route path="jobs/:id" element={<AdminJobDetailPage />} />

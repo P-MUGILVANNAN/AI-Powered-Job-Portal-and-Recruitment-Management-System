@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { Search, MapPin, Bookmark, Filter, RotateCcw, Sparkles } from 'lucide-react';
 import { api } from '../../services/api';
 import { useAuthStore } from '../../store/authStore';
@@ -8,6 +8,8 @@ import { Button, Card, EmptyState, GLOBAL_CONTAINER, Pagination, Skeleton, Statu
 import { Job, JobCategory } from '../../types';
 
 export const BrowseJobsPage: React.FC = () => {
+  const { pathname } = useLocation();
+  const jobDetailBase = pathname.startsWith('/candidate') ? '/candidate/jobs' : '/jobs';
   const [searchParams, setSearchParams] = useSearchParams();
   const [q, setQ] = useState(searchParams.get('q') || '');
   const [location, setLocation] = useState(searchParams.get('location') || '');
@@ -181,7 +183,7 @@ export const BrowseJobsPage: React.FC = () => {
             <Card key={job._id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-secondary transition-colors">
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <Link to={`/jobs/${job.slug}`} className="text-lg font-semibold text-primary hover:text-secondary">
+                  <Link to={`${jobDetailBase}/${job.slug}`} className="text-lg font-semibold text-primary hover:text-secondary">
                     {job.title}
                   </Link>
                   <StatusBadge status={job.workMode} />
@@ -216,7 +218,7 @@ export const BrowseJobsPage: React.FC = () => {
                     {job.isSaved ? 'Saved' : 'Save'}
                   </Button>
                 )}
-                <Link to={`/jobs/${job.slug}`}>
+                <Link to={`${jobDetailBase}/${job.slug}`}>
                   <Button size="sm">View & Apply</Button>
                 </Link>
               </div>

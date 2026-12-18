@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { MapPin, Briefcase, Calendar, DollarSign, Share2, CheckCircle2 } from 'lucide-react';
 import { api } from '../../services/api';
@@ -9,6 +9,10 @@ import { Job } from '../../types';
 
 export const JobDetailsPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const { pathname } = useLocation();
+  const isCandidatePortal = pathname.startsWith('/candidate');
+  const browseJobsPath = isCandidatePortal ? '/candidate/browse-jobs' : '/jobs';
+  const jobDetailBase = isCandidatePortal ? '/candidate/jobs' : '/jobs';
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const toast = useToast();
@@ -75,7 +79,7 @@ export const JobDetailsPage: React.FC = () => {
     return (
       <div className={`${GLOBAL_CONTAINER} py-12 text-center`}>
         <h2 className="text-xl font-bold text-primary">Job Vacancy Not Found</h2>
-        <Link to="/jobs" className="text-secondary text-sm hover:underline mt-2 inline-block">
+        <Link to={browseJobsPath} className="text-secondary text-sm hover:underline mt-2 inline-block">
           Back to Browse Jobs
         </Link>
       </div>
@@ -187,7 +191,7 @@ export const JobDetailsPage: React.FC = () => {
             <h3 className="font-semibold text-primary mb-3">Similar Jobs</h3>
             <div className="space-y-3">
               {similarJobs.map((sj) => (
-                <Link key={sj._id} to={`/jobs/${sj.slug}`} className="block p-3 rounded-lg border border-surface-border hover:border-secondary">
+                <Link key={sj._id} to={`${jobDetailBase}/${sj.slug}`} className="block p-3 rounded-lg border border-surface-border hover:border-secondary">
                   <p className="text-sm font-semibold text-primary">{sj.title}</p>
                   <p className="text-xs text-text-secondary">{sj.companyId?.name} • {sj.location}</p>
                 </Link>

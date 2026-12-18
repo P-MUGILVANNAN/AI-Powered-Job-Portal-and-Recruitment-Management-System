@@ -716,12 +716,17 @@ export const AdminEmployerDetailPage: React.FC = () => {
 export const AdminCompaniesPage: React.FC<{ pendingOnly?: boolean }> = ({ pendingOnly = false }) => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
-  const [verificationStatus, setVerificationStatus] = useState(pendingOnly ? 'pending' : '');
+  const [verificationStatus, setVerificationStatus] = useState(pendingOnly ? 'pending' : 'approved');
   const [search, setSearch] = useState('');
   const [reasonModal, setReasonModal] = useState<{ id: string; status: string; name: string } | null>(null);
   const [reasonText, setReasonText] = useState('');
   const toast = useToast();
   const queryClient = useQueryClient();
+
+  React.useEffect(() => {
+    setVerificationStatus(pendingOnly ? 'pending' : 'approved');
+    setPage(1);
+  }, [pendingOnly]);
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['admin-companies', page, limit, verificationStatus, search, pendingOnly],
@@ -736,11 +741,14 @@ export const AdminCompaniesPage: React.FC<{ pendingOnly?: boolean }> = ({ pendin
   const verifyMutation = useMutation({
     mutationFn: ({ id, status, reason }: { id: string; status: string; reason?: string }) =>
       api.patch(`/admin/companies/${id}/verify`, { verificationStatus: status, reason }),
-    onSuccess: () => {
+    onSuccess: (_res, variables) => {
       toast.success('Company verification updated');
       setReasonModal(null);
       setReasonText('');
       queryClient.invalidateQueries({ queryKey: ['admin-companies'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-company-detail', variables.id] });
+      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['public-companies'] });
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || 'Verification failed'),
   });
@@ -804,7 +812,7 @@ export const AdminCompaniesPage: React.FC<{ pendingOnly?: boolean }> = ({ pendin
             <option value="suspended">Suspended</option>
           </select>
         }
-        onResetFilters={() => { setVerificationStatus(pendingOnly ? 'pending' : ''); setSearch(''); setPage(1); }}
+        onResetFilters={() => { setVerificationStatus(pendingOnly ? 'pending' : 'approved'); setSearch(''); setPage(1); }}
       />
 
       <Modal open={Boolean(reasonModal)} onClose={() => setReasonModal(null)} title={`${reasonModal?.status?.toUpperCase()} — ${reasonModal?.name}`}>
@@ -853,6 +861,9 @@ export const AdminCompanyDetailPage: React.FC = () => {
       setReasonAction(null);
       setReasonText('');
       queryClient.invalidateQueries({ queryKey: ['admin-company-detail', id] });
+      queryClient.invalidateQueries({ queryKey: ['admin-companies'] });
+      queryClient.invalidateQueries({ queryKey: ['admin-dashboard'] });
+      queryClient.invalidateQueries({ queryKey: ['public-companies'] });
     },
     onError: (err: any) => toast.error(err?.response?.data?.message || 'Action failed'),
   });
@@ -893,6 +904,10 @@ export const AdminCompanyDetailPage: React.FC = () => {
             <div><span className="text-text-secondary">Website:</span> <strong>{company.website || 'Not Provided'}</strong></div>
             <div><span className="text-text-secondary">Contact Email:</span> <strong>{company.contactEmail}</strong></div>
             <div><span className="text-text-secondary">Founded:</span> <strong>{company.foundedYear || 'Not Provided'}</strong></div>
+            <div className="flex items-center gap-1.5"><span className="text-text-secondary">Verification:</span> <StatusBadge status={company.verificationStatus} /></div>
+            {company.verifiedAt && (
+              <div><span className="text-text-secondary">Verified At:</span> <strong>{new Date(company.verifiedAt).toLocaleString()}</strong></div>
+            )}
           </div>
         </Card>
 

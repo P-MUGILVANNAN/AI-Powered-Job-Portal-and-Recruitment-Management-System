@@ -82,7 +82,7 @@ export const CandidateDashboardPage: React.FC = () => {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link to="/jobs">
+          <Link to="/candidate/browse-jobs">
             <Button variant="outline" size="sm">
               <Search className="w-3.5 h-3.5" /> Browse Jobs
             </Button>
@@ -163,7 +163,7 @@ export const CandidateDashboardPage: React.FC = () => {
           {chartData.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
               <p className="text-sm text-text-secondary mb-3">No application data yet. Start applying to jobs!</p>
-              <Link to="/jobs"><Button size="sm" variant="outline">Browse Open Jobs</Button></Link>
+              <Link to="/candidate/browse-jobs"><Button size="sm" variant="outline">Browse Open Jobs</Button></Link>
             </div>
           ) : (
             <div className="h-64">
@@ -193,7 +193,7 @@ export const CandidateDashboardPage: React.FC = () => {
             {(recs || []).slice(0, 4).map((r: any) => (
               <div key={r._id} className="p-3 border border-surface-border rounded-lg flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors">
                 <div className="min-w-0">
-                  <Link to={`/jobs/${r.jobId?.slug}`} className="text-sm font-semibold text-primary hover:text-secondary truncate block">
+                  <Link to={`/candidate/jobs/${r.jobId?.slug}`} className="text-sm font-semibold text-primary hover:text-secondary truncate block">
                     {r.jobId?.title}
                   </Link>
                   <p className="text-xs text-text-secondary truncate">{r.jobId?.companyId?.name} • {r.jobId?.location}</p>
